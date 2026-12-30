@@ -100,9 +100,9 @@ function KeyPanel({ apiKey, setApiKey, keyProvider, setKeyProvider }) {
       ) : (
         <div style={{ padding:20, background:S.surface, border:`1px solid ${S.accent}` }}>
           <div style={{ fontSize:13, color:S.text, marginBottom:16, lineHeight:1.8 }}>
-            🔑 <strong>你的 Key 只存在浏览器本地，不会发送到任何服务器</strong><br/>
+            🔑 <strong>你的 Key 只存在浏览器本地，只会发给你选的 AI 服务商</strong><br/>
             <span style={{ color:S.muted, fontSize:12 }}>
-              没有 Key？→ 去 <a href="https://console.anthropic.com" target="_blank" rel="noreferrer" style={{ color:S.accent }}>console.anthropic.com</a> 注册免费获取（Claude）<br/>
+              没有 Key？→ 去 <a href="https://console.anthropic.com" target="_blank" rel="noreferrer" style={{ color:S.accent }}>console.anthropic.com</a> 注册获取（Claude，按量付费）<br/>
               或 <a href="https://platform.openai.com/api-keys" target="_blank" rel="noreferrer" style={{ color:S.accent }}>platform.openai.com</a>（ChatGPT）
             </span>
           </div>
@@ -187,7 +187,7 @@ export default function App() {
       const resp = await fetch("https://api.openai.com/v1/chat/completions", {
         method:"POST",
         headers:{ "Content-Type":"application/json", "Authorization":`Bearer ${apiKey}` },
-        body: JSON.stringify({ model:"gpt-4o", max_tokens:2000, messages:[{role:"system",content:SYSTEM_PROMPT},...messages] }),
+        body: JSON.stringify({ model:"gpt-6-luna", max_completion_tokens:8000, messages:[{role:"system",content:SYSTEM_PROMPT},...messages] }),
       });
       const data = await resp.json();
       if (data.error) throw new Error(data.error.message);
@@ -196,11 +196,11 @@ export default function App() {
       const resp = await fetch("https://api.anthropic.com/v1/messages", {
         method:"POST",
         headers:{ "Content-Type":"application/json", "x-api-key":apiKey, "anthropic-version":"2023-06-01", "anthropic-dangerous-direct-browser-access":"true" },
-        body: JSON.stringify({ model:"claude-sonnet-4-20250514", max_tokens:2000, system:SYSTEM_PROMPT, messages }),
+        body: JSON.stringify({ model:"claude-sonnet-5-6", max_tokens:8000, system:SYSTEM_PROMPT, messages }),
       });
       const data = await resp.json();
       if (data.error) throw new Error(data.error.message);
-      return data.content?.[0]?.text || "生成失败";
+      return data.content?.filter(b => b.type === "text").map(b => b.text).join("") || "生成失败";
     }
   };
 
@@ -314,7 +314,7 @@ export default function App() {
         </div>
         <div style={{ marginBottom:32, position:"relative" }}>
           <input type="text" value={customInput} onChange={e=>setCustomInput(e.target.value)}
-            placeholder="比如：35岁HR，全网4k粉，喜欢研究AI，每天有2小时..."
+            placeholder="比如：在做客服，喜欢研究 AI，每天有 2 小时..."
             style={{ width:"100%", background:S.surface, border:`1px solid ${usingCustom?S.accent:S.border}`, color:S.text, padding:"12px 16px", fontSize:14, outline:"none", fontFamily:"inherit", boxSizing:"border-box" }}
           />
           {usingCustom && <button onClick={()=>setCustomInput("")} style={{ position:"absolute", right:12, top:"50%", transform:"translateY(-50%)", background:"none", border:"none", color:S.muted, cursor:"pointer", fontSize:16 }}>✕</button>}
