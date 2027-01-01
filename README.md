@@ -37,7 +37,3 @@ npm run dev
 ## License
 
 MIT
-
----
-
-Built by [Wiling](https://github.com/wilingna)

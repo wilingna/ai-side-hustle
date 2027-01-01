@@ -35,7 +35,3 @@ npm run dev
 ## License
 
 MIT
-
----
-
-作者：[会灵那](https://github.com/wilingna)
